@@ -1,83 +1,99 @@
-import React, { useRef } from "react";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
-import * as yup from "yup";
-
-type RegisterData = {
-  username: string;
-  email: string;
-  password: string;
-  confirmPassword: string;
-};
-
-const schema = yup.object({
-  username: yup.string().required("Vui lòng nhập tên người dùng"),
-  email: yup.string().email("Email không hợp lệ").required("Vui lòng nhập email"),
-  password: yup.string().min(6, "Mật khẩu ít nhất 6 ký tự").required("Vui lòng nhập mật khẩu"),
-  confirmPassword: yup
-    .string()
-    .oneOf([yup.ref("password")], "Mật khẩu xác nhận không khớp")
-    .required("Vui lòng xác nhận mật khẩu"),
-});
+import React, { useState } from "react";
+import { useUsers } from "../context/UserContext";
 
 export default function RegisterForm() {
-  const renderCount = useRef(0);
-  renderCount.current += 1;
+  const { dispatch } = useUsers();
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-    reset,
-  } = useForm<RegisterData>({
-    resolver: yupResolver(schema),
-  });
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"admin" | "user">("user");
 
-  const onSubmit = (data: RegisterData) => {
-    alert("Đăng ký thành công!\n" + JSON.stringify(data, null, 2));
-    reset();
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!name.trim() || !email.trim()) {
+      return alert("Vui lòng nhập đầy đủ thông tin");
+    }
+
+    // Gọi dispatch để thêm user vào Context
+    dispatch({
+      type: "ADD_USER",
+      payload: { name, email, role }, // id được tạo tự động trong reducer
+    });
+
+    alert("Đăng ký thành công!");
+
+    // reset form
+    setName("");
+    setEmail("");
+    setRole("user");
   };
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
+    <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 12,
         maxWidth: 400,
-        margin: "0 auto",
+        margin: "40px auto",
+        padding: 24,
+        borderRadius: 12,
+        boxShadow: "0 4px 12px rgba(0,0,0,0.1)",
+        background: "#fff",
+        fontFamily: "Arial, sans-serif",
       }}
     >
-      <strong style={{ color: "#0ea5e9" }}>🔁 Render count: {renderCount.current}</strong>
+      <h2 style={{ textAlign: "center", marginBottom: 20, color: "#2563eb" }}>
+        Đăng ký người dùng
+      </h2>
 
-      <input placeholder="Tên người dùng" {...register("username")} />
-      {errors.username && <span style={{ color: "red" }}>{errors.username.message}</span>}
-
-      <input placeholder="Email" {...register("email")} />
-      {errors.email && <span style={{ color: "red" }}>{errors.email.message}</span>}
-
-      <input type="password" placeholder="Mật khẩu" {...register("password")} />
-      {errors.password && <span style={{ color: "red" }}>{errors.password.message}</span>}
-
-      <input type="password" placeholder="Xác nhận mật khẩu" {...register("confirmPassword")} />
-      {errors.confirmPassword && (
-        <span style={{ color: "red" }}>{errors.confirmPassword.message}</span>
-      )}
-
-      <button
-        type="submit"
-        style={{
-          background: "#0ea5e9",
-          color: "white",
-          border: "none",
-          borderRadius: 8,
-          padding: "8px 16px",
-          cursor: "pointer",
-        }}
+      <form
+        onSubmit={handleSubmit}
+        style={{ display: "flex", flexDirection: "column", gap: 12 }}
       >
-        Đăng ký
-      </button>
-    </form>
+        <input
+          placeholder="Tên người dùng"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          style={{ padding: 10, borderRadius: 6, border: "1px solid #ccc", fontSize: 14 }}
+        />
+        <input
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ padding: 10, borderRadius: 6, border: "1px solid #ccc", fontSize: 14 }}
+        />
+        <select
+          value={role}
+          onChange={(e) => setRole(e.target.value as "admin" | "user")}
+          style={{
+            padding: 10,
+            borderRadius: 6,
+            border: "1px solid #ccc",
+            fontSize: 14,
+            background: "#fff",
+          }}
+        >
+          <option value="user">User</option>
+          <option value="admin">Admin</option>
+        </select>
+
+        <button
+          type="submit"
+          style={{
+            padding: 10,
+            borderRadius: 6,
+            border: "none",
+            background: "#2563eb",
+            color: "#fff",
+            fontWeight: "bold",
+            cursor: "pointer",
+            transition: "0.2s",
+          }}
+          onMouseOver={(e) => (e.currentTarget.style.background = "#1d4ed8")}
+          onMouseOut={(e) => (e.currentTarget.style.background = "#2563eb")}
+        >
+          Đăng ký
+        </button>
+      </form>
+    </div>
   );
 }

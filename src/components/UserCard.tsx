@@ -1,24 +1,38 @@
-// src/components/UserCard.tsx
-import React from 'react';
-import { User } from '../types';
+import React from "react";
+import { User } from "../types";
 
-type UserCardProps = {
+interface Props {
   user: User;
-  onDelete?: (id: number) => void;
-};
+  onDelete: (id: number) => void;
+}
 
-const UserCard: React.FC<UserCardProps> = ({ user, onDelete }) => {
+export default function UserCard({ user, onDelete }: Props) {
   return (
-    <div style={{ border: '1px solid #ddd', padding: 12, borderRadius: 8 }}>
-      <h3>
-        {user.name} {user.role === 'admin' ? '(Admin)' : ''}
-      </h3>
-      <p>{user.email ?? 'No email'}</p>
-      <div style={{ marginTop: 8 }}>
-        <button onClick={() => onDelete?.(user.id)}>Delete</button>
-      </div>
+    <div
+      style={{
+        border: "1px solid #ddd",
+        borderRadius: 8,
+        padding: 12,
+        background: "#f9fafb",
+      }}
+    >
+      <h3 style={{ margin: "4px 0" }}>{user.name}</h3>
+      <p style={{ margin: "4px 0" }}>Email: {user.email || "Không có"}</p>
+      <p style={{ margin: "4px 0" }}>Role: {user.role}</p>
+      <button
+        style={{
+          marginTop: 8,
+          background: "#dc2626",
+          color: "#fff",
+          border: "none",
+          borderRadius: 6,
+          padding: "6px 12px",
+          cursor: "pointer",
+        }}
+        onClick={() => onDelete(user.id)}
+      >
+        Xóa
+      </button>
     </div>
   );
-};
-
-export default UserCard;
+}

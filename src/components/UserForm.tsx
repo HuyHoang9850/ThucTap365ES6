@@ -1,33 +1,24 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from "react";
 import { User } from "../types";
 
-type Props = {
+interface Props {
   onAdd: (userData: Omit<User, "id">) => void;
-};
+}
 
 export default function UserForm({ onAdd }: Props) {
-  const [form, setForm] = useState<Omit<User, "id">>({
-    name: "",
-    email: "",
-    role: "user",
-  });
-
-  const renderCount = useRef(0);
-  renderCount.current += 1;
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [role, setRole] = useState<"admin" | "user">("user"); // fix kiểu
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name.trim()) {
-      alert("Tên không được để trống");
-      return;
-    }
-    onAdd(form);
-    setForm({ name: "", email: "", role: "user" });
+    if (!name.trim()) return alert("Vui lòng nhập tên");
+
+    onAdd({ name, email, role }); // giờ TypeScript OK
+
+    setName("");
+    setEmail("");
+    setRole("user");
   };
 
   return (
@@ -35,38 +26,39 @@ export default function UserForm({ onAdd }: Props) {
       onSubmit={handleSubmit}
       style={{
         display: "flex",
-        flexDirection: "column",
         gap: 8,
-        maxWidth: 400,
         marginBottom: 16,
+        justifyContent: "center",
       }}
     >
-      <strong style={{ color: "#9333ea" }}>🔁 Render count: {renderCount.current}</strong>
-
       <input
-        name="name"
-        placeholder="Tên"
-        value={form.name}
-        onChange={handleChange}
+        placeholder="Tên người dùng"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        style={{ padding: 8, borderRadius: 6, border: "1px solid #ccc" }}
       />
       <input
-        name="email"
         placeholder="Email"
-        value={form.email}
-        onChange={handleChange}
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        style={{ padding: 8, borderRadius: 6, border: "1px solid #ccc" }}
       />
-      <select name="role" value={form.role} onChange={handleChange}>
-        <option value="admin">Admin</option>
+      <select
+        value={role}
+        onChange={(e) => setRole(e.target.value as "admin" | "user")}
+        style={{ padding: 8, borderRadius: 6, border: "1px solid #ccc" }}
+      >
         <option value="user">User</option>
+        <option value="admin">Admin</option>
       </select>
       <button
         type="submit"
         style={{
-          background: "#4f46e5",
+          background: "#2563eb",
           color: "white",
           border: "none",
-          borderRadius: 8,
-          padding: "6px 12px",
+          borderRadius: 6,
+          padding: "8px 16px",
           cursor: "pointer",
         }}
       >

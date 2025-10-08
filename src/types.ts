@@ -1,7 +1,6 @@
-// src/types.ts
-export type User = {
+export interface User {
   id: number;
   name: string;
   email?: string;
-  role: 'admin' | 'user';
-};
+  role: "admin" | "user";
+}
