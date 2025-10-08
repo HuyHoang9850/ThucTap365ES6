@@ -1,19 +1,19 @@
-// src/App.tsx
-import React, { useRef, useState } from 'react';   // ✅ nhớ import React
-import { User } from './types';
-import UserCard from './components/UserCard';
-import UserForm from './components/UserForm';
+import React, { useRef, useState, ReactElement } from "react";
+import { User } from "./types";
+import UserCard from "./components/UserCard";
+import UserForm from "./components/UserForm";
+import RegisterForm from "./components//RegisterForm";
 
-const initialUsers: User[] = [
-  { id: 1, name: 'Nguyễn Văn A', email: 'a@example.com', role: 'admin' },
-  { id: 2, name: 'Trần Thị B', role: 'user' },
-];
+export default function App(): ReactElement {
+  const [users, setUsers] = useState<User[]>([
+    { id: 1, name: "Nguyễn Huy Hoàng", email: "hoangna0982@gmail.com", role: "admin" },
+    { id: 2, name: "Bùi Thu Thúy", role: "user" },
+  ]);
 
-export default function App() {
-  const [users, setUsers] = useState<User[]>(initialUsers);
-  const nextId = useRef<number>(initialUsers.length + 1);
+  const nextId = useRef<number>(users.length + 1);
+  const [page, setPage] = useState<"user" | "register">("user");
 
-  const handleAdd = (userData: Omit<User, 'id'>) => {
+  const handleAdd = (userData: Omit<User, "id">) => {
     const newUser: User = { id: nextId.current++, ...userData };
     setUsers((prev) => [...prev, newUser]);
   };
@@ -24,15 +24,54 @@ export default function App() {
 
   return (
     <div style={{ padding: 20 }}>
-      <h1>Quản lý Users (React + TypeScript)</h1>
+      <h1 style={{ textAlign: "center" }}>React TypeScript & Hook Form Demo</h1>
 
-      <UserForm onAdd={handleAdd} />
+      <div style={{ display: "flex", justifyContent: "center", gap: 12, marginBottom: 24 }}>
+        <button
+          onClick={() => setPage("user")}
+          style={{
+            padding: "8px 16px",
+            background: page === "user" ? "#4f46e5" : "#ccc",
+            color: "white",
+            border: "none",
+            borderRadius: 8,
+            cursor: "pointer",
+          }}
+        >
+          🧑 Quản lý Users
+        </button>
 
-      <div style={{ marginTop: 16, display: 'grid', gap: 12 }}>
-        {users.map((u) => (
-          <UserCard key={u.id} user={u} onDelete={handleDelete} />
-        ))}
+        <button
+          onClick={() => setPage("register")}
+          style={{
+            padding: "8px 16px",
+            background: page === "register" ? "#4f46e5" : "#ccc",
+            color: "white",
+            border: "none",
+            borderRadius: 8,
+            cursor: "pointer",
+          }}
+        >
+          📝 Form Đăng ký
+        </button>
       </div>
+
+      {page === "user" ? (
+        <div>
+          <h2>Quản lý Users (React + TypeScript)</h2>
+          <UserForm onAdd={handleAdd} />
+          <div style={{ marginTop: 16, display: "grid", gap: 12 }}>
+            {users.map((u) => (
+              <UserCard key={u.id} user={u} onDelete={handleDelete} />
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div>
+          <h2>Form Đăng ký (React Hook Form + Yup)</h2>
+          <RegisterForm />
+        </div>
+      )}
     </div>
   );
 }
